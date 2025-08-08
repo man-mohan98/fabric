@@ -1,0 +1,27 @@
+from pyspark.sql import SparkSession
+import os
+
+spark = SparkSession.builder.getOrCreate()
+
+# Base path in Lakehouse Files
+base_path = "Files/Fabrikam/"
+files = mssparkutils.fs.ls(base_path)
+
+for file in files:
+    file_name = file.name.lower()
+    table_name = f"bronze_{os.path.splitext(file.name)[0]}"
+    file_path = os.path.join(base_path, file.name)
+
+    # CSV Processing
+    if file_name.endswith(".csv"):
+        print(f"Processing CSV: {file.name} → Table: {table_name}")
+        df = spark.read.csv(file_path, header=True, inferSchema=True)
+        df.write.format("delta").mode("overwrite").saveAsTable(table_name)
+
+    # JSON Processing (multiline array-of-objects)
+    elif file_name.endswith(".json"):
+        print(f"Processing JSON: {file.name} → Table: {table_name}")
+        df = spark.read.option("multiLine", "true").json(file_path)
+        df.write.format("delta").mode("overwrite").saveAsTable(table_name)
+
+

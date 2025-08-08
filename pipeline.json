@@ -1,0 +1,51 @@
+{
+    "name": "Load Data to Bronze",
+    "objectId": "462b9209-649b-4d21-8ef8-010e095b347b",
+    "properties": {
+        "activities": [
+            {
+                "name": "Load csv and json to bronze",
+                "type": "TridentNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "eeb08c8c-7cc7-4b19-91d0-dfe2f2093a72",
+                    "workspaceId": "4e6c88da-678d-4d4c-bade-d8e90cde7aae"
+                }
+            },
+            {
+                "name": "Dataflow1",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Load csv and json to bronze",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "bd04b129-fb9e-41a7-8b69-d88be7f4d052",
+                    "workspaceId": "4e6c88da-678d-4d4c-bade-d8e90cde7aae",
+                    "notifyOption": "NoNotification",
+                    "dataflowType": "DataflowFabric"
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "0b2aedc2-1007-4b97-942a-e515b82fa8a8",
+        "lastPublishTime": "2025-08-08T04:42:04Z"
+    }
+}
